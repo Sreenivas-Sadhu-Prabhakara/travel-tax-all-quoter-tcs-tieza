@@ -1,0 +1,97 @@
+/* Travel-tax all-in quoter — tool-specific styles on top of the shared kit. */
+
+.vh { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* An author `display` rule outranks the UA's [hidden] rule, so a .cols or
+   .card container with the hidden attribute still painted. */
+[hidden] { display:none !important; }
+
+/* the "ships with no rates" banner — the first thing an operator reads */
+.shipnote { margin:24px 0 4px; background:var(--surface); border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line)); border-left:4px solid var(--warn); border-radius:var(--radius); padding:16px 18px; }
+.shipnote h2 { margin:0 0 8px; font-size:1rem; color:var(--warn); }
+.shipnote p { margin:0 0 8px; font-size:.9rem; color:var(--ink-2); }
+.shipnote p:last-child { margin-bottom:0; }
+
+.mode-card { margin:20px 0 0; }
+.mode-card .seg button { font-size:.86rem; }
+.hint { font-size:.8rem; color:var(--ink-3); }
+p.hint { margin:6px 0 0; line-height:1.5; }
+
+.leftcol > .card, .rightcol > .card { margin-bottom:22px; }
+.leftcol > .card:last-child, .rightcol > .card:last-child { margin-bottom:0; }
+
+.params h3 { margin:22px 0 4px; font-size:.95rem; }
+#params-intro { margin-bottom:16px; }
+.row3 label { white-space:nowrap; }
+.unver { font-family:var(--mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.05em; padding:3px 7px; border-radius:999px; background:color-mix(in srgb,var(--warn) 16%,var(--surface)); color:var(--warn); border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line)); vertical-align:middle; margin-left:6px; }
+.unver.ok { background:color-mix(in srgb,var(--ok) 14%,var(--surface)); color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%,var(--line)); }
+
+/* editable parameter tables */
+.editor { width:100%; border-collapse:collapse; font-size:.85rem; margin:8px 0 10px; display:block; overflow-x:auto; }
+.editor thead th { text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); font-weight:600; padding:4px 6px 4px 0; white-space:nowrap; }
+.editor td { padding:3px 6px 3px 0; vertical-align:middle; }
+.editor input[type=text], .editor input[type=date], .editor select { padding:7px 9px; font-size:.84rem; min-width:6rem; }
+.editor input[type=date] { min-width:8.6rem; }
+.editor td:nth-last-child(3) { width:99%; }        /* the source note absorbs the slack */
+#params-card { margin-bottom:22px; }
+.editor input[type=checkbox] { width:18px; height:18px; accent-color:var(--tool); }
+.editor td.tick { text-align:center; }
+.editor .rm { font:inherit; font-size:.95rem; line-height:1; cursor:pointer; border:1px solid var(--line-2); background:var(--surface); color:var(--ink-3); border-radius:7px; padding:5px 9px; }
+.editor .rm:hover { color:var(--bad); border-color:var(--bad); }
+.editor tr.unconfirmed td { background:color-mix(in srgb,var(--warn) 7%,transparent); }
+.editor .empty td { color:var(--ink-3); font-style:italic; padding:10px 0; }
+
+.row3 { display:grid; grid-template-columns:1fr 1.4fr auto; gap:12px; align-items:end; margin-top:12px; }
+.row3 .field { margin:0; }
+.field.confirm { text-align:center; }
+.field.confirm input { width:20px; height:20px; accent-color:var(--tool); }
+.notes { margin-top:16px; }
+.btn.small { font-size:.82rem; padding:7px 12px; }
+
+/* quote panel */
+.stamp { font-family:var(--mono); font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; text-align:center; padding:9px 10px; border-radius:8px; margin-bottom:14px; background:color-mix(in srgb,var(--warn) 16%,var(--surface)); color:var(--warn); border:1px dashed var(--warn); }
+.stamp.blocked { background:color-mix(in srgb,var(--bad) 14%,var(--surface)); color:var(--bad); border-color:var(--bad); }
+.result-primary .v.none { color:var(--ink-3); font-size:1.5rem; }
+
+.loud { background:color-mix(in srgb,var(--bad) 10%,var(--surface)); border:1px solid var(--bad); border-radius:8px; padding:11px 13px; margin:0 0 14px; font-size:.85rem; color:var(--ink); }
+.loud ul, .warnbox ul { margin:6px 0 0; padding-left:18px; }
+.loud li, .warnbox li { margin:3px 0; }
+.loud b { color:var(--bad); }
+.warnbox { background:color-mix(in srgb,var(--warn) 10%,var(--surface)); border:1px solid var(--warn); border-radius:8px; padding:11px 13px; margin:0 0 14px; font-size:.85rem; }
+
+.derivs { margin-top:12px; font-size:.82rem; }
+.derivs h3 { margin:0 0 6px; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); }
+.derivs .d { border-left:2px solid var(--line-2); padding:2px 0 2px 10px; margin:0 0 9px; color:var(--ink-2); }
+.derivs .d b { display:block; color:var(--ink); font-weight:600; }
+
+.verify { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
+.verify h3 { margin:0 0 6px; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); }
+.verify ul { list-style:none; margin:0; padding:0; font-size:.84rem; }
+.verify li { padding:4px 0 4px 20px; position:relative; color:var(--ink-2); }
+.verify li::before { position:absolute; left:0; top:4px; font-family:var(--mono); }
+.verify li.no::before { content:"\2715"; color:var(--warn); }
+.verify li.yes::before { content:"\2713"; color:var(--ok); }
+.verify li .why { color:var(--ink-3); font-size:.78rem; }
+
+/* exemption working sheet */
+.sheetcard { margin:24px 0 0; }
+.sheetcard h3 { margin:18px 0 6px; font-size:.9rem; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); }
+.sheetcard .f { display:grid; grid-template-columns:minmax(10rem,16rem) 1fr; gap:10px; border-bottom:1px dotted var(--line-2); padding:7px 0; font-size:.86rem; }
+.sheetcard .f .l { color:var(--ink-2); }
+.sheetcard .f .val { font-family:var(--mono); color:var(--ink); }
+.sheetcard .f .val.blank { color:var(--ink-3); }
+.sheetcard .f .val.missing { color:var(--bad); }
+
+@media (min-width:860px){ .cols.calc { grid-template-columns:1.25fr .85fr; } }
+
+/* print: one button prints the quote, the other the sheet; never both */
+@media print {
+  .shipnote, .mode-card, #booking-card, #params-card, #groups-card, .prose, .stamp .x { display:none; }
+  .sticky { position:static; }
+  body[data-print="quote"] #sheet { display:none; }
+  body[data-print="sheet"] #quote-area { display:none; }
+  body[data-print="sheet"] #sheet { display:block !important; }
+  .stamp { border:2px dashed #000; color:#000; background:none; }
+  .loud, .warnbox { border:1px solid #000; background:none; }
+  .cols.calc { display:block; }
+}

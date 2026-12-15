@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Travel-tax all-in quoter (TCS / TIEZA) · Open MSME</title>
+  <meta name="description" content="Quote an all-in travel price with India's TCS under s.206C(1G) or the Philippine travel tax administered by TIEZA — every rate, threshold and exemption category entered and confirmed by you, with a line-by-line derivation.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Travel-tax all-in quoter (TCS / TIEZA) · Open MSME">
+  <meta property="og:description" content="Transparent statutory add-ons for tour operators: India TCS bands or TIEZA travel-tax tiers, with every figure operator-entered and the quote stamped DRAFT until confirmed.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">travel-tax quoter</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Tourism · India &amp; Philippines</div>
+        <h1>Travel-tax all-in quoter</h1>
+        <p class="lede">Quote the statutory add-on on a travel booking — India's tax collected at source under <strong>section 206C(1G)</strong>, or the <strong>Philippine travel tax administered by TIEZA</strong> — with every line of the all-in price showing where it came from.</p>
+        <div class="who">
+          <span class="pill">Outbound &amp; inbound tour operators</span>
+          <span class="pill">Travel agents</span>
+          <span class="pill reg">s.206C(1G) · TIEZA travel tax</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="shipnote" role="note">
+        <h2>This tool ships with no rates in it. That is deliberate.</h2>
+        <p>The rate, the threshold and the effective date under <strong>section 206C(1G) of the Income-tax Act, 1961</strong> have each changed more than once, and the Philippine travel tax has full, reduced and exempt categories whose current amounts and wording this tool does not claim to know. So it names the provisions and asks <em>you</em> for every figure, from the current circular or TIEZA schedule in front of you.</p>
+        <p>Until you have entered each figure, given its effective date, named your source and ticked it as checked, the quote is stamped <strong>DRAFT — rates not verified</strong> and the all-in price is not presented as final. An operator who trusts a stale rate and charges a guest wrongly is exactly what this blocks.</p>
+      </div>
+
+      <section class="card mode-card">
+        <h2>1 · Market</h2>
+        <div class="field">
+          <div class="seg" role="group" aria-label="Market">
+            <button type="button" data-mode="india" aria-pressed="false">India — TCS, s.206C(1G)</button>
+            <button type="button" data-mode="ph" aria-pressed="false">Philippines — TIEZA travel tax</button>
+          </div>
+          <p class="hint" id="mode-hint">Choose a market. Nothing is assumed: amounts are in rupees (paise) for India and pesos (centavos) for the Philippines, and the tool never converts between them.</p>
+        </div>
+      </section>
+
+      <div id="work" hidden>
+        <div class="cols calc">
+        <div class="leftcol">
+          <section class="card" id="booking-card">
+            <h2>2 · The booking</h2>
+            <div class="field">
+              <label for="pkg">Package price (before statutory add-on) <span class="hint" id="pkg-unit"></span></label>
+              <div class="inp has-pre">
+                <span class="pre cursym">₹</span>
+                <input type="text" id="pkg" inputmode="decimal" autocomplete="off" placeholder="e.g. 900000">
+              </div>
+            </div>
+
+            <div class="field" id="prior-wrap">
+              <label for="prior">Consideration already paid by this buyer this financial year
+                <span class="hint">aggregates toward the threshold</span></label>
+              <div class="inp has-pre">
+                <span class="pre cursym">₹</span>
+                <input type="text" id="prior" inputmode="decimal" autocomplete="off" placeholder="0">
+              </div>
+              <p class="hint">Section 206C(1G) is applied <strong>per buyer, per financial year</strong>, so earlier bookings count. The tool collects the difference between the tax due on the year's total after this booking and the tax that was already due before it.</p>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label for="traveller">Traveller / buyer name</label>
+                <div class="inp"><input type="text" id="traveller" autocomplete="off"></div>
+              </div>
+              <div class="field">
+                <label for="bookref">Booking reference</label>
+                <div class="inp"><input type="text" id="bookref" autocomplete="off"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="departure">Date of departure</label>
+              <div class="inp"><input type="date" id="departure"></div>
+            </div>
+            <p class="hint">Names and references stay in this browser tab and are never saved or sent anywhere. Only the parameter tables below are remembered between visits.</p>
+          </section>
+
+          <section class="card" id="groups-card" hidden>
+            <h2>3 · Passengers</h2>
+            <p class="hint">The travel tax is charged per passenger. Add one row per group of passengers sharing a tier and a category.</p>
+            <table class="editor" id="groups-table">
+              <thead><tr><th>Pax</th><th>Tier</th><th>Category claimed</th><th><span class="vh">Remove</span></th></tr></thead>
+              <tbody id="groups-body"></tbody>
+            </table>
+            <button class="btn ghost small" id="add-group" type="button">Add passenger group</button>
+          </section>
+
+        </div>
+
+        <div class="rightcol">
+          <section class="card sticky" id="quote-area">
+            <h2>Quote</h2>
+            <div id="stamp" class="stamp" hidden></div>
+
+            <div class="result-primary">
+              <div class="k">All-in price</div>
+              <div class="v" id="allin">—</div>
+              <div class="sub" id="allin-sub">Choose a market to begin.</div>
+            </div>
+
+            <div id="errors" class="loud" hidden></div>
+            <div id="warnings" class="warnbox" hidden></div>
+
+            <table class="breakdown" id="lines-table" hidden>
+              <tbody id="lines"></tbody>
+            </table>
+
+            <div class="verify" id="verify" hidden>
+              <h3>Figures this quote depends on</h3>
+              <ul id="verify-list"></ul>
+              <p class="hint">Each needs an effective date, a named source and your tick before the price is presented as final. The tick records <em>your</em> check — this tool verifies nothing.</p>
+            </div>
+
+            <div class="btnrow">
+              <button class="btn ghost" id="print-quote" type="button">Print quote</button>
+              <button class="btn ghost" id="print-sheet" type="button">Print exemption sheet</button>
+            </div>
+          </section>
+        </div>
+        </div>
+
+        <section class="card params" id="params-card">
+          <h2><span id="params-step">3</span> · Statutory parameters <span class="unver" id="params-badge">unverified</span></h2>
+          <p class="hint" id="params-intro"></p>
+
+          <div id="params-india" hidden>
+            <div class="field">
+              <label for="basis">Threshold rule <span class="hint">changes the answer enormously</span></label>
+              <select id="basis">
+                <option value="">— choose how the threshold applies —</option>
+                <option value="excess">Only the excess over the threshold is taxed</option>
+                <option value="whole">The whole amount is taxed once the threshold is passed</option>
+              </select>
+              <p class="hint" id="basis-detail">This tool does not assume which rule applies. Read the provision as it stands and choose.</p>
+              <div class="row3">
+                <div class="field"><label for="basis-eff">Effective from</label><div class="inp"><input type="date" id="basis-eff"></div></div>
+                <div class="field"><label for="basis-src">Your source</label><div class="inp"><input type="text" id="basis-src" autocomplete="off" placeholder="circular / notification you read"></div></div>
+                <div class="field confirm"><label for="basis-conf">Checked</label><input type="checkbox" id="basis-conf"></div>
+              </div>
+            </div>
+
+            <h3>Rate bands</h3>
+            <p class="hint">One row per threshold. A band applies to cumulative consideration <strong>strictly above</strong> its floor — at exactly the floor, the band below still governs. Start with a band above <code>0</code> (its rate may be <code>0</code>).</p>
+            <table class="editor" id="bands-table">
+              <thead><tr><th>Applies above</th><th>Rate %</th><th>Effective from</th><th>Your source</th><th>Checked</th><th><span class="vh">Remove</span></th></tr></thead>
+              <tbody id="bands-body"></tbody>
+            </table>
+            <button class="btn ghost small" id="add-band" type="button">Add band</button>
+
+            <div class="row2 notes">
+              <div class="field"><label for="in-statute">Instrument / limb that applies</label><div class="inp"><input type="text" id="in-statute" autocomplete="off" placeholder="e.g. which limb of s.206C(1G) you are applying"></div></div>
+              <div class="field"><label for="in-note">Circular / notification reference</label><div class="inp"><input type="text" id="in-note" autocomplete="off"></div></div>
+            </div>
+          </div>
+
+          <div id="params-ph" hidden>
+            <h3>Travel-tax tiers</h3>
+            <p class="hint">One row per per-passenger amount in the current TIEZA schedule, labelled however that schedule labels it. This tool ships none.</p>
+            <table class="editor" id="tiers-table">
+              <thead><tr><th>Label</th><th>Per passenger</th><th>Effective from</th><th>Your source</th><th>Checked</th><th><span class="vh">Remove</span></th></tr></thead>
+              <tbody id="tiers-body"></tbody>
+            </table>
+            <button class="btn ghost small" id="add-tier" type="button">Add tier</button>
+
+            <h3>Reduced and exempt categories</h3>
+            <p class="hint">Categories are <strong>yours to define</strong> from the current TIEZA schedule. The tool invents none: telling a passenger they are exempt when they are not is the failure this emptiness prevents.</p>
+            <table class="editor" id="cats-table">
+              <thead><tr><th>Label</th><th>Treatment</th><th>Reduced amount</th><th>Effective from</th><th>Your source</th><th>Checked</th><th><span class="vh">Remove</span></th></tr></thead>
+              <tbody id="cats-body"></tbody>
+            </table>
+            <button class="btn ghost small" id="add-cat" type="button">Add category</button>
+
+            <div class="row2 notes">
+              <div class="field"><label for="ph-statute">Enabling instrument (as you cite it)</label><div class="inp"><input type="text" id="ph-statute" autocomplete="off"></div></div>
+              <div class="field"><label for="ph-note">TIEZA schedule / issuance reference</label><div class="inp"><input type="text" id="ph-note" autocomplete="off"></div></div>
+            </div>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn ghost small" id="reset-params" type="button">Clear all parameters</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card sheetcard" id="sheet" hidden>
+        <h2 id="sheet-title">Exemption / reduced-rate working sheet</h2>
+        <div class="loud" id="sheet-notice"></div>
+        <p class="hint" id="sheet-sub"></p>
+        <div id="sheet-body"></div>
+      </section>
+
+      <section class="prose">
+        <h2>How the threshold is applied</h2>
+        <p>Whether a rate bites on the <strong>whole</strong> amount or only on the <strong>excess</strong> over a threshold changes the answer enormously — on a ₹10,00,000 year with a ₹7,00,000 threshold at 20%, the excess rule collects ₹60,000 and the whole-amount rule collects ₹2,00,000. The tool will not assume which applies: you choose it, date it, source it and tick it, the same as a rate.</p>
+        <p>Two rules make the arithmetic predictable, and both are tested:</p>
+        <ul>
+          <li>A band applies to the amount <strong>strictly above</strong> its floor. At exactly the floor, the band below still governs; one paisa over, the higher band starts.</li>
+          <li>A booking's collection is always <code>tax due on the year's cumulative total after it − tax that was already due before it</code>. That is what makes several bookings in a financial year aggregate correctly toward a threshold, and it is why the booking that crosses a threshold under the whole-amount rule carries the tax on everything that came before it too.</li>
+        </ul>
+
+        <h2>What the tool does and does not know</h2>
+        <p>It knows the shape of the calculation. It does not know — and does not guess — any of the following, all of which are yours to enter in one place:</p>
+        <ul>
+          <li>the rate, the threshold, the number of bands and the effective date under <strong>section 206C(1G) of the Income-tax Act, 1961</strong>, or which limb of that provision your booking falls under;</li>
+          <li>whether the threshold applies to the whole amount or only the excess;</li>
+          <li>the current per-passenger amounts in the TIEZA travel-tax schedule;</li>
+          <li>the current reduced and exempt categories, and their wording.</li>
+        </ul>
+        <p>Every one of those is a parameter with its own effective date and source note, in a single file (<code>assets/rates.js</code>), shipped empty. The tool makes nobody compliant, certified or exempt; it computes what you tell it the rules are and shows its working.</p>
+
+        <h2>The exemption paperwork</h2>
+        <p>The sheet this tool prints is <strong>this tool's own working layout</strong>. It is not a reproduction of any prescribed form, and no heading, field order or field name on it is claimed to match one — the prescribed layouts for a TIEZA reduced-rate or exemption application, and for a buyer's declaration to a tour operator under section 206C(1G), were not sourced. Check it against the current prescribed form before filing or relying on it. The layout lives in exactly one file (<code>assets/form-layout.js</code>), version <code>tool-working-sheet-v1</code>.</p>
+
+        <details class="assumptions">
+          <summary>Money, rounding and data</summary>
+          <p><strong>Money is integer minor units</strong> — paise for rupees, centavos for pesos — held as <code>BigInt</code>, never as a binary float. Rates are basis points (20% is <code>2000</code>). The unit is shown in the interface next to every amount field.</p>
+          <p><strong>Rounding is half away from zero</strong>, applied once per band and once per passenger line, so the lines on the quote always add up to the total shown. 0.5 paise rounds to 1 paisa; 0.4 rounds to 0.</p>
+          <p><strong>A blank figure is never a zero.</strong> A blank or unparseable amount, an unknown tier, a category with no treatment set or a reduced category with no amount is reported as an error and the price is withdrawn — it never quietly contributes nothing.</p>
+          <p><strong>Nothing leaves your browser.</strong> There are no network calls. Your parameter tables are saved in this browser's local storage so you need not retype them; traveller names, references and departure dates are held in the page only for as long as the tab is open, and are never saved or exported with the parameters.</p>
+          <p><strong>Aggregation is as good as what you tell it.</strong> The tool has no record of a buyer's earlier bookings — you enter the consideration already paid in the year, from your own books.</p>
+        </details>
+
+        <div class="note">Not tax advice. Every rate, threshold, tier, category and effective date in this tool was entered by its operator, not by its author, and nothing in it has been verified against any circular, notification or schedule. Confirm each figure against the current rules before charging a guest.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rates.js"></script>
+  <script src="assets/form-layout.js"></script>
+  <script src="assets/quote.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

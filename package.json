@@ -1,0 +1,6 @@
+{
+  "name": "travel-tax-all-quoter-tcs-tieza",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

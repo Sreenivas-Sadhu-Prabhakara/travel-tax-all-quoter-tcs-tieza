@@ -321,7 +321,7 @@ test("once every figure is confirmed the quote becomes final", () => {
   p.india.basisSourceNote = "operator's own reading";
   p.india.basisConfirmed = true;
   p.india.bands = [band("0", "0", src), band("700000", "20", src)];
-  const q = Q.buildQuote({ mode: "india", params: p, packageAmount: "900000", priorYtdAmount: "200000" });
+  const q = Q.buildQuote({ mode: "india", params: p, packageAmount: "900000", priorYtdAmount: "200000", paymentDate: "2025-06-01" });
   assert.equal(q.status, Q.STATUS.FINAL);
   assert.equal(q.verification.allConfirmed, true);
   // prior ₹2,00,000 + ₹9,00,000 = ₹11,00,000 cumulative; 20% of ₹4,00,000
@@ -453,10 +453,50 @@ test("saved figures dated across the switch are named, never changed", () => {
   // 5% of 10 lakh + 20% of 5 lakh = ₹1,50,000 either side: the warning changes no figure and no status
   assert.equal(after.taxMinor, R(150000));
   assert.equal(after.taxMinor, before.taxMinor);
-  assert.equal(after.status, Q.STATUS.FINAL);
+  assert.equal(before.status, Q.STATUS.FINAL);
+  // review: a 2025 table is not in force for a 2026-27 payment, so the price is DRAFT, not final
+  assert.equal(after.status, Q.STATUS.DRAFT);
+  assert.equal(after.allInMinor, before.allInMinor);
+  assert.equal(after.verification.unconfirmed.length, 3);
+  assert.match(after.verification.unconfirmed[1].reason, /dated before 1 April 2026.*section 394/);
   // and the other way: a 2026 figure against an earlier payment
   p.india.bands = [band("0", "2", { effectiveFrom: "2026-04-01", sourceNote: "s.394", confirmed: true })];
   p.india.basisEffectiveFrom = "2026-04-01";
   assert.match(Q.buildQuote(Object.assign({ paymentDate: "2026-03-31" }, base)).warnings.join(" "), /effective from 1 April 2026 or later.*206C\(1G\)/);
   assert.equal(Q.buildQuote(Object.assign({ paymentDate: "2026-04-01" }, base)).warnings.length, 0);
+});
+
+test("review: a figure is not final for a payment it was not in force on", () => {
+  const p = P.emptyParams();
+  const src = { effectiveFrom: "2026-04-01", sourceNote: "ITA 2025 s.394 serial 8", confirmed: true };
+  Object.assign(p.india, { basis: "excess", basisEffectiveFrom: "2026-04-01", basisSourceNote: "s.394", basisConfirmed: true });
+  p.india.bands = [band("0", "2", src)];
+  const base = { mode: "india", params: p, packageAmount: "300000", today: "2026-12-29" };
+  const at = (d) => Q.buildQuote(Object.assign({ paymentDate: d }, base));
+  // exactly on the switch, and later: final, ₹6,000
+  assert.equal(at("2026-04-01").status, Q.STATUS.FINAL);
+  assert.equal(at("2026-04-01").taxMinor, R(6000));
+  assert.equal(Q.buildQuote(base).status, Q.STATUS.FINAL); // blank = today
+  // the day before: the 2% band was not yet in force, so not final (the figure is kept)
+  const q = at("2026-03-31");
+  assert.equal(q.status, Q.STATUS.DRAFT);
+  assert.equal(q.taxMinor, R(6000));
+  assert.match(q.verification.unconfirmed[1].reason, /effective only from 2026-04-01, after the payment date 2026-03-31/);
+  // the same date logic inside the old Act: a band dated 1 Apr 2025 cannot govern a 2024 payment
+  p.india.bands = [band("0", "5", { effectiveFrom: "2025-04-01", sourceNote: "Finance Act 2025", confirmed: true })];
+  p.india.basisEffectiveFrom = "2025-04-01";
+  assert.equal(at("2025-03-31").status, Q.STATUS.DRAFT);
+  assert.equal(at("2025-04-01").status, Q.STATUS.FINAL);
+});
+
+test("review: the add-on line names the payment date that picked the Act", () => {
+  const p = P.emptyParams();
+  p.india.basis = "excess";
+  p.india.bands = [band("0", "2")];
+  const base = { mode: "india", params: p, packageAmount: "300000", today: "2026-12-29" };
+  assert.equal(Q.buildQuote(Object.assign({ paymentDate: "2026-04-01" }, base)).addOnBasis,
+    "Income-tax Act, 2025 — section 394 (overseas tour programme package) — per buyer (PAN), per tax year; payment received or debited on 2026-04-01");
+  assert.match(Q.buildQuote(Object.assign({ paymentDate: "2026-03-31" }, base)).addOnBasis, /206C\(1G\).*financial year; payment received or debited on 2026-03-31$/);
+  assert.match(Q.buildQuote(base).addOnBasis, /on 2026-12-29 \(none entered, so today\)$/);
+  assert.doesNotMatch(Q.buildQuote({ mode: "ph", params: P.emptyParams(), groups: [] }).addOnBasis, /payment/);
 });

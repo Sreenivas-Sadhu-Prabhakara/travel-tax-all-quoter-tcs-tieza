@@ -310,7 +310,7 @@
         body.appendChild(lineRow(P.PROVISIONS[mode].taxName, "no band or tier in your table reaches this booking",
           Q.formatMoney(0n, mode)));
       }
-      body.appendChild(lineRow("Statutory add-on", q.provision.provision + " — " + q.provision.perLabel,
+      body.appendChild(lineRow("Statutory add-on", q.addOnBasis,
         q.taxMinor === null ? "—" : Q.formatMoney(q.taxMinor, mode), "sub"));
       body.appendChild(lineRow("All-in price",
         q.status === Q.STATUS.FINAL ? "package + statutory add-on" : "not a final price — see the stamp above",

@@ -341,28 +341,42 @@
 
   // ------------------------------------------------------------ verification
 
+  /* A ticked India figure still does not govern a payment it was not in force
+     for: dated after the payment, or dated before the 1 April 2026 switch for
+     a payment on or after it (the 2025 Act changed the tour-package rate). */
+  function notInForceReason(eff, onDate) {
+    if (!isISODate(onDate) || !isISODate(eff)) return "";
+    if (eff > onDate) return "effective only from " + eff + ", after the payment date " + onDate;
+    if (eff < P.INDIA_SWITCH && onDate >= P.INDIA_SWITCH) {
+      return "dated before 1 April 2026, but a payment on " + onDate +
+        " falls under the Income-tax Act, 2025: check it against section 394 and date it again";
+    }
+    return "";
+  }
+
   /* Structurally blocking: the tool refuses to call a price final while any
-     parameter the quote leans on is unconfirmed. */
-  function verification(mode, params, used) {
+     parameter the quote leans on is unconfirmed, or not in force on onDate. */
+  function verification(mode, params, used, onDate) {
     var items = [];
     if (mode === "india") {
       var ind = params.india || {};
+      var basisReason = !ind.basis ? "not chosen" : (rowUnconfirmedReason({
+        confirmed: ind.basisConfirmed, effectiveFrom: ind.basisEffectiveFrom, sourceNote: ind.basisSourceNote
+      }) || notInForceReason(ind.basisEffectiveFrom, onDate));
       items.push({
         label: "Threshold rule (whole amount vs excess over the threshold)",
-        confirmed: !!(ind.basis && ind.basisConfirmed === true && isISODate(ind.basisEffectiveFrom) &&
-          String(ind.basisSourceNote || "").trim() !== ""),
-        reason: !ind.basis ? "not chosen" : rowUnconfirmedReason({
-          confirmed: ind.basisConfirmed, effectiveFrom: ind.basisEffectiveFrom, sourceNote: ind.basisSourceNote
-        })
+        confirmed: basisReason === "",
+        reason: basisReason
       });
       /* Every band is listed, used or not: the table is one function and any
          wrong row moves where the thresholds sit. */
       (ind.bands || []).forEach(function (b, i) {
+        var why = rowUnconfirmedReason(b) || notInForceReason(b.effectiveFrom, onDate);
         items.push({
           label: "Band " + (i + 1) + (b.aboveAmount ? " (above " + b.aboveAmount + ")" : "") +
             (b.ratePercent ? " at " + b.ratePercent + "%" : ""),
-          confirmed: rowConfirmed(b),
-          reason: rowUnconfirmedReason(b)
+          confirmed: why === "",
+          reason: why
         });
       });
     } else {
@@ -398,7 +412,7 @@
      1 April 2026 switch from the payment. Named, never changed. */
   function actDateWarnings(ind, onDate, prov) {
     var sw = P.INDIA_SWITCH, under2025 = onDate >= sw;
-    var rows = [{ label: "the threshold rule", eff: ind.basisEffectiveFrom }];
+    var rows = [{ label: "threshold rule", eff: ind.basisEffectiveFrom }];
     (ind.bands || []).forEach(function (b, i) { rows.push({ label: "band " + (i + 1), eff: b.effectiveFrom }); });
     var off = rows.filter(function (r) { return isISODate(r.eff) && (under2025 ? r.eff < sw : r.eff >= sw); });
     if (!off.length) return [];
@@ -486,7 +500,7 @@
       }
     }
 
-    var ver = verification(mode, params, used);
+    var ver = verification(mode, params, used, onDate);
 
     var status;
     if (!entered || errors.length || taxMinor === null || baseMinor === null) status = STATUS.NO_PRICE;
@@ -510,6 +524,9 @@
       verification: ver,
       paramsEntered: entered,
       provision: prov,
+      // printed on the quote's add-on line, so a printout says which date picked the Act
+      addOnBasis: prov.provision + " — " + prov.perLabel + (mode === "india"
+        ? "; payment received or debited on " + onDate + (isISODate(payText) ? "" : " (none entered, so today)") : ""),
       paymentDate: onDate,
       paymentDateGiven: isISODate(payText),
       formValues: formValues(mode, input, params, detail, used, baseMinor, taxMinor, prov, onDate)

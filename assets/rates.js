@@ -5,8 +5,10 @@
    date and source note lives here and nowhere else. The tool ships with NONE
    of them filled in, on purpose:
 
-     * India's TCS under section 206C(1G) of the Income-tax Act, 1961 has had
-       its rate, its threshold and its effective dates changed more than once.
+     * India's TCS on overseas tour packages (section 206C(1G) of the
+       Income-tax Act, 1961, then section 394 of the Income-tax Act, 2025 from
+       1 April 2026) has had its rate, its threshold and its effective dates
+       changed more than once.
      * The Philippine travel tax administered by TIEZA has full, reduced and
        exempt categories whose current amounts and wording this tool does not
        claim to know.
@@ -17,7 +19,9 @@
    / TIEZA schedule and tick "confirmed" against it. Until then the tool
    stamps its output DRAFT and refuses to present an all-in price as final.
 
-   Nothing in this file is a legal statement. Nothing here was verified.
+   One fact is stated, in INDIA_ACTS below: which Act and section governs a
+   payment, by its date (checked 22 December 2026). No rate or threshold is
+   filled in anywhere; every figure is still the operator's.
    ========================================================================= */
 (function (root) {
   "use strict";
@@ -34,14 +38,17 @@
       minorPerMajor: 100,              // paise
       minorName: "paise",
       taxName: "TCS (tax collected at source)",
-      provision: "Income-tax Act, 1961 — section 206C(1G)",
+      // provision, periodLabel and perLabel depend on the payment date: see provisionFor().
       provisionConfidence:
-        "Section 206C(1G) is the provision that puts tax collected at source on " +
-        "overseas tour programme packages and on remittances under the Liberalised " +
-        "Remittance Scheme. Which limb applies to your booking, and at what rate, " +
-        "threshold and effective date, is for you to enter.",
-      periodLabel: "financial year",
-      perLabel: "per buyer (PAN), per financial year"
+        "TCS on an overseas tour programme package is under section 206C(1G) of the " +
+        "Income-tax Act, 1961 for a payment received or debited up to 31 March 2026, " +
+        "and under section 394 of the Income-tax Act, 2025 from 1 April 2026 (the " +
+        "tool picks it by the payment date). From 1 April 2026 the rate on a tour " +
+        "package is 2% from the first rupee with no threshold (5% without a valid " +
+        "PAN), as read on 22 December 2026: enter it as one band above 0. Thresholds " +
+        "still apply to older payments, and to Liberalised Remittance Scheme " +
+        "remittances, which the bank collects on. Every rate, threshold and effective " +
+        "date is still for you to enter and confirm."
     },
     ph: {
       key: "ph",
@@ -62,6 +69,37 @@
       perLabel: "per passenger, per departure"
     }
   };
+
+  /* Which Act governs TCS on a payment, by the earlier of receipt or debit.
+     The 2025 Act applies from 1 April 2026; the 1961 Act and its forms stay
+     for earlier payments, corrections included. Source: text of section 394,
+     Income-tax Act, 2025 (table, serial 8, "overseas tour programme package"),
+     https://www.taxsutra.com/lsi/act/section/147080 , read 22 December 2026.
+     `currentTourRule` is information printed beside the operator's own table,
+     never applied by the tool. */
+  var INDIA_ACTS = [
+    { from: "0000-01-01", act: "Income-tax Act, 1961", provision: "Income-tax Act, 1961 — section 206C(1G)",
+      short: "s.206C(1G)", periodLabel: "financial year", perLabel: "per buyer (PAN), per financial year",
+      currentTourRule: "5% up to ₹10 lakh a financial year and 20% above (1 April 2025 – 31 March 2026); 5% up to ₹7 lakh and 20% above (1 October 2023 – 31 March 2025)" },
+    { from: "2026-04-01", act: "Income-tax Act, 2025", provision: "Income-tax Act, 2025 — section 394 (overseas tour programme package)",
+      short: "s.394", periodLabel: "tax year", perLabel: "per buyer (PAN), per tax year",
+      currentTourRule: "2% of the whole package price from the first rupee, no threshold; 5% without a valid PAN",
+      source: "https://www.taxsutra.com/lsi/act/section/147080" }
+  ];
+  var INDIA_SWITCH = INDIA_ACTS[1].from;
+
+  /* The provision for a market on a date (YYYY-MM-DD). India: the Act in force
+     on that date; the Philippines does not change by date here. */
+  function provisionFor(mode, iso) {
+    var base = PROVISIONS[mode];
+    if (mode !== "india") return base;
+    var a = INDIA_ACTS[0];
+    for (var i = 0; i < INDIA_ACTS.length; i++) if (String(iso) >= INDIA_ACTS[i].from) a = INDIA_ACTS[i];
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    ["act", "provision", "short", "periodLabel", "perLabel", "currentTourRule", "source", "from"].forEach(function (k) { out[k] = a[k]; });
+    return out;
+  }
 
   /* An empty parameter set. Every list starts empty — this tool invents no
      band, no tier and no exemption category. */
@@ -163,6 +201,9 @@
 
   var api = {
     PROVISIONS: PROVISIONS,
+    INDIA_ACTS: INDIA_ACTS,
+    INDIA_SWITCH: INDIA_SWITCH,
+    provisionFor: provisionFor,
     CATEGORY_KINDS: CATEGORY_KINDS,
     BASIS_OPTIONS: BASIS_OPTIONS,
     emptyParams: emptyParams,

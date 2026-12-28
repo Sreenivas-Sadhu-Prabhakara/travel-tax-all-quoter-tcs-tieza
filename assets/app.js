@@ -84,7 +84,7 @@
     return td;
   }
 
-  /* Every option gets an explicit value — an <option> without one submits its
+  /* Every option gets an explicit value — an option element without one submits its
      own label text. Unknown values are rejected in setField, not trusted. */
   function cellSelect(kind, id, field, value, options, placeholder) {
     var td = document.createElement("td");
@@ -218,7 +218,9 @@
       groups: state.groups,
       travellerName: $("traveller").value,
       bookingRef: $("bookref").value,
-      departureDate: $("departure").value
+      departureDate: $("departure").value,
+      paymentDate: $("paydate").value,
+      today: Q.localToday() // taken now, so a page left open overnight does not keep yesterday
     };
   }
 
@@ -250,6 +252,15 @@
   function recompute() {
     var q = Q.buildQuote(currentInput());
     var mode = q.mode;
+    if (mode) {
+      var pv = q.provision;
+      $("mode-hint").textContent = pv.provision + " — " + pv.perLabel + ". Amounts in " +
+        pv.currency + "; the tool never converts between currencies.";
+      if (mode === "india") {
+        $("paydate-hint").textContent = (q.paymentDateGiven ? "" : "Blank, so today: " + q.paymentDate + ". ") +
+          "This date picks the Act: " + pv.provision + ", counted per " + pv.periodLabel + ".";
+      }
+    }
 
     listBox($("errors"), "This quote has no price until these are fixed:", q.errors);
     listBox($("warnings"), "Check this before you quote:", q.warnings);
@@ -299,7 +310,7 @@
         body.appendChild(lineRow(P.PROVISIONS[mode].taxName, "no band or tier in your table reaches this booking",
           Q.formatMoney(0n, mode)));
       }
-      body.appendChild(lineRow("Statutory add-on", P.PROVISIONS[mode].provision + " — " + P.PROVISIONS[mode].perLabel,
+      body.appendChild(lineRow("Statutory add-on", q.provision.provision + " — " + q.provision.perLabel,
         q.taxMinor === null ? "—" : Q.formatMoney(q.taxMinor, mode), "sub"));
       body.appendChild(lineRow("All-in price",
         q.status === Q.STATUS.FINAL ? "package + statutory add-on" : "not a final price — see the stamp above",
@@ -422,13 +433,12 @@
     $("work").hidden = false;
     $("pkg-unit").textContent = "in " + prov.currency + ", held as " + prov.minorName;
     $("prior-wrap").hidden = (m !== "india");
+    $("paydate-wrap").hidden = (m !== "india");
     $("groups-card").hidden = (m !== "ph");
     $("params-india").hidden = (m !== "india");
     $("params-ph").hidden = (m !== "ph");
     $("params-step").textContent = (m === "ph") ? "4" : "3";
     $("params-intro").textContent = prov.provisionConfidence;
-    $("mode-hint").textContent = prov.provision + " — " + prov.perLabel + ". Amounts in " +
-      prov.currency + "; the tool never converts between currencies.";
     if (m === "ph" && !state.groups.length) addGroup();
     renderEditors();
     recompute();
@@ -449,7 +459,7 @@
       b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
     });
 
-    ["pkg", "prior", "traveller", "bookref", "departure"].forEach(function (id) {
+    ["pkg", "prior", "paydate", "traveller", "bookref", "departure"].forEach(function (id) {
       $(id).addEventListener("input", recompute);
       $(id).addEventListener("change", recompute);
     });

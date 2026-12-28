@@ -10,7 +10,8 @@
 
      * a TIEZA reduced-rate or exemption certificate application, or
      * the declaration an Indian buyer gives a tour operator in support of a
-       lower or nil collection under section 206C(1G).
+       lower or nil collection of TCS (section 206C(1G) of the 1961 Act, or
+       section 394 of the Income-tax Act, 2025 from 1 April 2026).
 
    So it prints a plain working sheet that captures what an operator needs on
    file, and says so on the sheet itself. Check it against the current
@@ -21,7 +22,7 @@
 (function (root) {
   "use strict";
 
-  var LAYOUT_VERSION = "tool-working-sheet-v1";
+  var LAYOUT_VERSION = "tool-working-sheet-v2"; // v2: India provision and year by payment date
 
   var NOTICE =
     "This sheet is this tool's own working layout, not a prescribed form. No " +
@@ -80,8 +81,8 @@
       key: "india",
       title: "Buyer declaration for tax collected at source — working sheet",
       subtitle:
-        "Section 206C(1G), Income-tax Act, 1961. Supporting record kept by the " +
-        "tour operator. Not a substitute for any prescribed declaration.",
+        "{provision}. Supporting record kept by the tour operator. Not a " +
+        "substitute for any prescribed declaration.",
       sections: [
         {
           heading: "Buyer",
@@ -89,13 +90,14 @@
             { label: "Buyer name", from: "travellerName" },
             { label: "PAN", hint: "written on the operator's copy only" },
             { label: "Booking reference", from: "bookingRef" },
-            { label: "Date of departure", from: "departureDate" }
+            { label: "Date of departure", from: "departureDate" },
+            { label: "Payment received or debited on (the earlier)", from: "paymentDate" }
           ]
         },
         {
-          heading: "Aggregation in the financial year",
+          heading: "Aggregation in the year",
           fields: [
-            { label: "Financial year", from: "periodLabel" },
+            { label: "Year counted", from: "periodLabel" },
             { label: "Consideration already paid by this buyer in the year", from: "priorYtd" },
             { label: "This booking", from: "packageAmount" },
             { label: "Cumulative after this booking", from: "cumulativeAfter" },
@@ -133,7 +135,8 @@
       prescribedFormSourced: false,
       notice: NOTICE,
       title: sheet.title,
-      subtitle: sheet.subtitle,
+      // {provision} is filled from the quote, so the sheet names the Act for the payment date
+      subtitle: sheet.subtitle.replace("{provision}", v.provision || "— provision not supplied —"),
       sections: sheet.sections.map(function (s) {
         return {
           heading: s.heading,

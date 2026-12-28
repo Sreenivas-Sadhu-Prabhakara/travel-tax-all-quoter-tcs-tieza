@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
   <title>Travel-tax all-in quoter (TCS / TIEZA) · Open MSME</title>
-  <meta name="description" content="Quote an all-in travel price with India's TCS under s.206C(1G) or the Philippine travel tax administered by TIEZA — every rate, threshold and exemption category entered and confirmed by you, with a line-by-line derivation.">
+  <meta name="description" content="Quote an all-in travel price with India's TCS (section 394 of the Income-tax Act 2025, or s.206C(1G) of the 1961 Act for payments before 1 April 2026) or the Philippine travel tax administered by TIEZA — every rate, threshold and exemption category entered and confirmed by you, with a line-by-line derivation.">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Travel-tax all-in quoter (TCS / TIEZA) · Open MSME">
   <meta property="og:description" content="Transparent statutory add-ons for tour operators: India TCS bands or TIEZA travel-tax tiers, with every figure operator-entered and the quote stamped DRAFT until confirmed.">
@@ -33,11 +33,11 @@
       <div class="wrap">
         <div class="eyebrow">Tourism · India &amp; Philippines</div>
         <h1>Travel-tax all-in quoter</h1>
-        <p class="lede">Quote the statutory add-on on a travel booking — India's tax collected at source under <strong>section 206C(1G)</strong>, or the <strong>Philippine travel tax administered by TIEZA</strong> — with every line of the all-in price showing where it came from.</p>
+        <p class="lede">Quote the statutory add-on on a travel booking — India's tax collected at source under <strong>section 394 of the Income-tax Act, 2025</strong> (section 206C(1G) of the 1961 Act for payments before 1 April 2026), or the <strong>Philippine travel tax administered by TIEZA</strong> — with every line of the all-in price showing where it came from.</p>
         <div class="who">
           <span class="pill">Outbound &amp; inbound tour operators</span>
           <span class="pill">Travel agents</span>
-          <span class="pill reg">s.206C(1G) · TIEZA travel tax</span>
+          <span class="pill reg">s.394 (s.206C(1G) before 1 Apr 2026) · TIEZA travel tax</span>
         </div>
       </div>
     </section>
@@ -45,7 +45,7 @@
     <div class="wrap">
       <div class="shipnote" role="note">
         <h2>This tool ships with no rates in it. That is deliberate.</h2>
-        <p>The rate, the threshold and the effective date under <strong>section 206C(1G) of the Income-tax Act, 1961</strong> have each changed more than once, and the Philippine travel tax has full, reduced and exempt categories whose current amounts and wording this tool does not claim to know. So it names the provisions and asks <em>you</em> for every figure, from the current circular or TIEZA schedule in front of you.</p>
+        <p>The rate, the threshold and the effective date of India's TCS on tour packages have each changed more than once — and on 1 April 2026 the provision itself moved, from <strong>section 206C(1G) of the Income-tax Act, 1961</strong> to <strong>section 394 of the Income-tax Act, 2025</strong> —  and the Philippine travel tax has full, reduced and exempt categories whose current amounts and wording this tool does not claim to know. So it names the provisions and asks <em>you</em> for every figure, from the current circular or TIEZA schedule in front of you.</p>
         <p>Until you have entered each figure, given its effective date, named your source and ticked it as checked, the quote is stamped <strong>DRAFT — rates not verified</strong> and the all-in price is not presented as final. An operator who trusts a stale rate and charges a guest wrongly is exactly what this blocks.</p>
       </div>
 
@@ -53,7 +53,7 @@
         <h2>1 · Market</h2>
         <div class="field">
           <div class="seg" role="group" aria-label="Market">
-            <button type="button" data-mode="india" aria-pressed="false">India — TCS, s.206C(1G)</button>
+            <button type="button" data-mode="india" aria-pressed="false">India — TCS, s.394 / s.206C(1G)</button>
             <button type="button" data-mode="ph" aria-pressed="false">Philippines — TIEZA travel tax</button>
           </div>
           <p class="hint" id="mode-hint">Choose a market. Nothing is assumed: amounts are in rupees (paise) for India and pesos (centavos) for the Philippines, and the tool never converts between them.</p>
@@ -74,13 +74,19 @@
             </div>
 
             <div class="field" id="prior-wrap">
-              <label for="prior">Consideration already paid by this buyer this financial year
-                <span class="hint">aggregates toward the threshold</span></label>
+              <label for="prior">Consideration already paid by this buyer this year
+                <span class="hint">counts only where your table has a threshold</span></label>
               <div class="inp has-pre">
                 <span class="pre cursym">₹</span>
                 <input type="text" id="prior" inputmode="decimal" autocomplete="off" placeholder="0">
               </div>
-              <p class="hint">Section 206C(1G) is applied <strong>per buyer, per financial year</strong>, so earlier bookings count. The tool collects the difference between the tax due on the year's total after this booking and the tax that was already due before it.</p>
+              <p class="hint">For payments up to 31 March 2026, section 206C(1G) of the 1961 Act was applied <strong>per buyer, per financial year</strong> with a threshold, so earlier bookings counted. From 1 April 2026, section 394 of the 2025 Act charges an overseas tour package from the first rupee with <strong>no threshold</strong>: with one band above 0, earlier bookings do not change the amount. The tool collects the difference between the tax due on the year's total after this booking and the tax that was already due before it.</p>
+            </div>
+
+            <div class="field" id="paydate-wrap">
+              <label for="paydate">Payment received or debited on <span class="hint">the earlier of the two; blank = today</span></label>
+              <div class="inp"><input type="date" id="paydate"></div>
+              <p class="hint" id="paydate-hint"></p>
             </div>
 
             <div class="row2">
@@ -173,7 +179,7 @@
             <button class="btn ghost small" id="add-band" type="button">Add band</button>
 
             <div class="row2 notes">
-              <div class="field"><label for="in-statute">Instrument / limb that applies</label><div class="inp"><input type="text" id="in-statute" autocomplete="off" placeholder="e.g. which limb of s.206C(1G) you are applying"></div></div>
+              <div class="field"><label for="in-statute">Instrument / limb that applies</label><div class="inp"><input type="text" id="in-statute" autocomplete="off" placeholder="e.g. s.394, serial 8: overseas tour programme package"></div></div>
               <div class="field"><label for="in-note">Circular / notification reference</label><div class="inp"><input type="text" id="in-note" autocomplete="off"></div></div>
             </div>
           </div>
@@ -216,17 +222,18 @@
 
       <section class="prose">
         <h2>How the threshold is applied</h2>
-        <p>Whether a rate bites on the <strong>whole</strong> amount or only on the <strong>excess</strong> over a threshold changes the answer enormously — on a ₹10,00,000 year with a ₹7,00,000 threshold at 20%, the excess rule collects ₹60,000 and the whole-amount rule collects ₹2,00,000. The tool will not assume which applies: you choose it, date it, source it and tick it, the same as a rate.</p>
+        <p>Whether a rate bites on the <strong>whole</strong> amount or only on the <strong>excess</strong> over a threshold changes the answer enormously. Take the <strong>past</strong> rule for payments from 1 April 2025 to 31 March 2026 (5% up to ₹10 lakh a year, 20% above) and a ₹15,00,000 year: the excess rule collects ₹1,50,000 (5% of ₹10,00,000 plus 20% of ₹5,00,000) and the whole-amount rule collects ₹3,00,000. The tool will not assume which applies: you choose it, date it, source it and tick it, the same as a rate.</p>
+        <p><strong>From 1 April 2026</strong> an overseas tour programme package carries TCS under section 394 of the Income-tax Act, 2025 at <strong>2% from the first rupee, with no threshold</strong> (5% without a valid PAN), as read in <a href="https://www.taxsutra.com/lsi/act/section/147080">the text of section 394</a> on 22 December 2026. Enter it as <strong>one band above 0</strong>: both rules then give the same answer, and ₹3,00,000 gives ₹6,000. The payment date on the booking picks which Act the quote and the sheet name, and a saved band dated on the other side of 1 April 2026 is named in a warning, never changed.</p>
         <p>Two rules make the arithmetic predictable, and both are tested:</p>
         <ul>
           <li>A band applies to the amount <strong>strictly above</strong> its floor. At exactly the floor, the band below still governs; one paisa over, the higher band starts.</li>
-          <li>A booking's collection is always <code>tax due on the year's cumulative total after it − tax that was already due before it</code>. That is what makes several bookings in a financial year aggregate correctly toward a threshold, and it is why the booking that crosses a threshold under the whole-amount rule carries the tax on everything that came before it too.</li>
+          <li>A booking's collection is always <code>tax due on the year's cumulative total after it − tax that was already due before it</code>. That is what makes several bookings in a year aggregate correctly toward a threshold (for payments before 1 April 2026, or any table with more than one band), and it is why the booking that crosses a threshold under the whole-amount rule carries the tax on everything that came before it too.</li>
         </ul>
 
         <h2>What the tool does and does not know</h2>
         <p>It knows the shape of the calculation. It does not know — and does not guess — any of the following, all of which are yours to enter in one place:</p>
         <ul>
-          <li>the rate, the threshold, the number of bands and the effective date under <strong>section 206C(1G) of the Income-tax Act, 1961</strong>, or which limb of that provision your booking falls under;</li>
+          <li>the rate, the threshold, the number of bands and the effective date under <strong>section 394 of the Income-tax Act, 2025</strong> or, for payments before 1 April 2026, <strong>section 206C(1G) of the Income-tax Act, 1961</strong>, or which limb your booking falls under (the tool does pick which of the two Acts to name, by the payment date);</li>
           <li>whether the threshold applies to the whole amount or only the excess;</li>
           <li>the current per-passenger amounts in the TIEZA travel-tax schedule;</li>
           <li>the current reduced and exempt categories, and their wording.</li>
@@ -234,7 +241,7 @@
         <p>Every one of those is a parameter with its own effective date and source note, in a single file (<code>assets/rates.js</code>), shipped empty. The tool makes nobody compliant, certified or exempt; it computes what you tell it the rules are and shows its working.</p>
 
         <h2>The exemption paperwork</h2>
-        <p>The sheet this tool prints is <strong>this tool's own working layout</strong>. It is not a reproduction of any prescribed form, and no heading, field order or field name on it is claimed to match one — the prescribed layouts for a TIEZA reduced-rate or exemption application, and for a buyer's declaration to a tour operator under section 206C(1G), were not sourced. Check it against the current prescribed form before filing or relying on it. The layout lives in exactly one file (<code>assets/form-layout.js</code>), version <code>tool-working-sheet-v1</code>.</p>
+        <p>The sheet this tool prints is <strong>this tool's own working layout</strong>. It is not a reproduction of any prescribed form, and no heading, field order or field name on it is claimed to match one — the prescribed layouts for a TIEZA reduced-rate or exemption application, and for a buyer's declaration to a tour operator for TCS (section 206C(1G), now section 394), were not sourced. Check it against the current prescribed form before filing or relying on it. The layout lives in exactly one file (<code>assets/form-layout.js</code>), version <code>tool-working-sheet-v2</code>.</p>
 
         <details class="assumptions">
           <summary>Money, rounding and data</summary>
@@ -245,7 +252,7 @@
           <p><strong>Aggregation is as good as what you tell it.</strong> The tool has no record of a buyer's earlier bookings — you enter the consideration already paid in the year, from your own books.</p>
         </details>
 
-        <div class="note">Not tax advice. Every rate, threshold, tier, category and effective date in this tool was entered by its operator, not by its author, and nothing in it has been verified against any circular, notification or schedule. Confirm each figure against the current rules before charging a guest.</div>
+        <div class="note">Not tax advice. Every rate, threshold, tier, category and effective date in this tool was entered by its operator, not by its author, and nothing in it has been verified against any circular, notification or schedule — except which Act governs a payment by its date, checked on 22 December 2026. Confirm each figure against the current rules before charging a guest.</div>
       </section>
     </div>
   </main>

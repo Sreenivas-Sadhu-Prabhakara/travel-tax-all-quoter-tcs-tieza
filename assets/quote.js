@@ -394,9 +394,33 @@
   var STATUS = { NO_PRICE: "no-price", DRAFT: "draft", FINAL: "final" };
   var DRAFT_STAMP = "DRAFT — rates not verified";
 
+  /* Saved band and threshold-rule dates that sit on the other side of the
+     1 April 2026 switch from the payment. Named, never changed. */
+  function actDateWarnings(ind, onDate, prov) {
+    var sw = P.INDIA_SWITCH, under2025 = onDate >= sw;
+    var rows = [{ label: "the threshold rule", eff: ind.basisEffectiveFrom }];
+    (ind.bands || []).forEach(function (b, i) { rows.push({ label: "band " + (i + 1), eff: b.effectiveFrom }); });
+    var off = rows.filter(function (r) { return isISODate(r.eff) && (under2025 ? r.eff < sw : r.eff >= sw); });
+    if (!off.length) return [];
+    var names = off.map(function (r) { return r.label + " (effective " + r.eff + ")"; }).join(", ");
+    if (under2025) {
+      return ["Your saved " + names + (off.length === 1 ? " dates" : " date") + " from before 1 April 2026. A payment on " + onDate +
+        " falls under " + prov.provision + ": on an overseas tour programme package that is " + prov.currentTourRule +
+        " (read 22 December 2026). If this booking is a tour package, enter one band above 0 at that rate with its source and date, and tick it again. Your saved figures have not been changed."];
+    }
+    return ["Your saved " + names + (off.length === 1 ? " is" : " are") + " effective from 1 April 2026 or later, but a payment on " + onDate +
+      " falls under " + prov.provision + " (" + prov.currentTourRule + "). Use the figures that applied on the payment date."];
+  }
+
+  function localToday() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
   /* input:
        { mode, params, packageAmount, priorYtdAmount, groups,
-         travellerName, bookingRef, departureDate }
+         travellerName, bookingRef, departureDate,
+         paymentDate (earlier of receipt or debit; blank = today), today }
      Returns everything the UI prints, including a derivation for every line.
      allInMinor is null whenever the tool has no business showing a price. */
   function buildQuote(input) {
@@ -412,7 +436,11 @@
     }
 
     var params = input.params || P.emptyParams();
-    var prov = P.PROVISIONS[mode];
+    var today = isISODate(input.today) ? input.today : localToday();
+    var payText = String(input.paymentDate || "").trim();
+    if (payText && !isISODate(payText)) errors.push("The payment date is not a real date.");
+    var onDate = isISODate(payText) ? payText : today;
+    var prov = P.provisionFor(mode, onDate);
     var baseMinor = parseMinor(input.packageAmount);
     if (baseMinor === null && String(input.packageAmount || "").trim() !== "") {
       errors.push("Package price is not a valid amount.");
@@ -441,6 +469,7 @@
           warnings.push("Your band table makes this booking reduce the year's tax due by " +
             formatMoney(-detail.rawMinor, "india") + ". Nothing is collected and nothing is refunded here — check the bands.");
         }
+        warnings = warnings.concat(actDateWarnings(params.india || {}, onDate, prov));
         if (basis === "whole" && detail.cumulativeBeforeMinor > 0n && baseMinor && detail.taxMinor > applyRate(baseMinor, norm.bands[norm.bands.length - 1].rateBp)) {
           warnings.push("This booking crosses a threshold under the whole-amount rule, so it carries tax on earlier bookings in the year too.");
         }
@@ -480,22 +509,27 @@
       warnings: warnings,
       verification: ver,
       paramsEntered: entered,
-      formValues: formValues(mode, input, params, detail, used, baseMinor, taxMinor)
+      provision: prov,
+      paymentDate: onDate,
+      paymentDateGiven: isISODate(payText),
+      formValues: formValues(mode, input, params, detail, used, baseMinor, taxMinor, prov, onDate)
     };
   }
 
   /* Values handed to the exemption-paperwork sheet. PII is passed through in
      memory only — this tool never stores or transmits it. */
-  function formValues(mode, input, params, detail, used, baseMinor, taxMinor) {
+  function formValues(mode, input, params, detail, used, baseMinor, taxMinor, prov, onDate) {
     var v = {
       travellerName: String(input.travellerName || "").trim(),
       bookingRef: String(input.bookingRef || "").trim(),
       departureDate: String(input.departureDate || "").trim(),
       packageAmount: baseMinor === null ? "" : formatMoney(baseMinor, mode),
       claimAmount: taxMinor === null ? "" : formatMoney(taxMinor, mode),
-      periodLabel: P.PROVISIONS[mode].periodLabel
+      periodLabel: prov.periodLabel
     };
     if (mode === "india") {
+      v.provision = prov.provision;
+      v.paymentDate = onDate;
       var ind = params.india || {};
       var opt = (P.BASIS_OPTIONS.filter(function (o) { return o.value === ind.basis; })[0]);
       v.basisLabel = opt ? opt.label : "";
@@ -523,8 +557,8 @@
     formatMoney: formatMoney, formatPercent: formatPercent,
     rowConfirmed: rowConfirmed, rowUnconfirmedReason: rowUnconfirmedReason,
     normaliseBands: normaliseBands, bandAmounts: bandAmounts, taxOnCumulative: taxOnCumulative,
-    computeIndiaTcs: computeIndiaTcs, computePhTravelTax: computePhTravelTax,
-    verification: verification, paramsEntered: paramsEntered, buildQuote: buildQuote
+    computeIndiaTcs: computeIndiaTcs, actDateWarnings: actDateWarnings, computePhTravelTax: computePhTravelTax,
+    verification: verification, paramsEntered: paramsEntered, buildQuote: buildQuote, localToday: localToday
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;

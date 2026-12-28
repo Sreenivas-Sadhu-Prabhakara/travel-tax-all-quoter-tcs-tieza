@@ -369,7 +369,7 @@ test("the quote carries the figures the exemption sheet prints", () => {
 test("the exemption sheet says it is this tool's own layout, not a prescribed form", () => {
   const s = F.renderSheet("ph", { travellerName: "A. Passenger" });
   assert.equal(s.prescribedFormSourced, false);
-  assert.equal(s.layoutVersion, "tool-working-sheet-v1");
+  assert.equal(s.layoutVersion, "tool-working-sheet-v2");
   assert.match(s.notice, /not a prescribed form/);
   assert.match(F.NOTICE, /Check it against the current prescribed form/);
   assert.equal(F.renderSheet("india", {}).prescribedFormSourced, false);
@@ -402,4 +402,61 @@ test("the tool ships with no rate, no tier and no exemption category of its own"
   for (const o of P.CATEGORY_KINDS.concat(P.BASIS_OPTIONS)) {
     assert.ok(o.value && o.value.length > 0);
   }
+});
+
+// ------------------------------------------- the Act by payment date (1 April 2026)
+
+test("India provision follows the payment date: 31 March 2026 is the 1961 Act, 1 April 2026 the 2025 Act", () => {
+  assert.equal(P.INDIA_SWITCH, "2026-04-01");
+  const old = P.provisionFor("india", "2026-03-31"), now = P.provisionFor("india", "2026-04-01");
+  assert.equal(old.provision, "Income-tax Act, 1961 — section 206C(1G)");
+  assert.equal(old.periodLabel, "financial year");
+  assert.match(now.provision, /^Income-tax Act, 2025 — section 394/);
+  assert.equal(now.periodLabel, "tax year");
+  assert.match(now.source, /^https:\/\//);
+  assert.equal(P.provisionFor("ph", "2026-04-01"), P.PROVISIONS.ph);
+
+  const p = P.emptyParams();
+  p.india.basis = "excess";
+  p.india.bands = [band("0", "2")];
+  const base = { mode: "india", params: p, packageAmount: "300000", today: "2026-12-29" };
+  const qOld = Q.buildQuote(Object.assign({ paymentDate: "2026-03-31" }, base));
+  const qNew = Q.buildQuote(Object.assign({ paymentDate: "2026-04-01" }, base));
+  assert.match(qOld.provision.provision, /206C\(1G\)/);
+  assert.match(qNew.provision.provision, /section 394/);
+  assert.equal(qNew.taxMinor, R(6000)); // 2% of ₹3,00,000 from the first rupee
+  assert.equal(qOld.taxMinor, qNew.taxMinor); // the date picks the citation, never the amount
+  assert.equal(Q.buildQuote(base).paymentDate, "2026-12-29"); // blank = today
+  assert.equal(Q.buildQuote(base).paymentDateGiven, false);
+  assert.match(Q.buildQuote(Object.assign({ paymentDate: "2026-02-30" }, base)).errors.join(" "), /payment date/);
+
+  const sheetNew = F.renderSheet("india", qNew.formValues), sheetOld = F.renderSheet("india", qOld.formValues);
+  assert.match(sheetNew.subtitle, /^Income-tax Act, 2025 — section 394/);
+  assert.match(sheetOld.subtitle, /^Income-tax Act, 1961 — section 206C\(1G\)/);
+  assert.equal(qNew.formValues.periodLabel, "tax year");
+  assert.equal(qNew.formValues.paymentDate, "2026-04-01");
+});
+
+test("saved figures dated across the switch are named, never changed", () => {
+  const src = { effectiveFrom: "2025-04-01", sourceNote: "Finance Act 2025", confirmed: true };
+  const p = P.emptyParams();
+  Object.assign(p.india, { basis: "excess", basisEffectiveFrom: "2025-04-01", basisSourceNote: "Finance Act 2025", basisConfirmed: true });
+  p.india.bands = [band("0", "5", src), band("1000000", "20", src)];
+  const base = { mode: "india", params: p, packageAmount: "1500000", today: "2026-12-29" };
+  const before = Q.buildQuote(Object.assign({ paymentDate: "2026-03-31" }, base));
+  const after = Q.buildQuote(Object.assign({ paymentDate: "2026-04-01" }, base));
+  assert.equal(before.warnings.length, 0);
+  assert.equal(after.warnings.length, 1);
+  assert.match(after.warnings[0], /band 1 \(effective 2025-04-01\), band 2 \(effective 2025-04-01\)/);
+  assert.match(after.warnings[0], /2% of the whole package price from the first rupee, no threshold/);
+  assert.match(after.warnings[0], /have not been changed/);
+  // 5% of 10 lakh + 20% of 5 lakh = ₹1,50,000 either side: the warning changes no figure and no status
+  assert.equal(after.taxMinor, R(150000));
+  assert.equal(after.taxMinor, before.taxMinor);
+  assert.equal(after.status, Q.STATUS.FINAL);
+  // and the other way: a 2026 figure against an earlier payment
+  p.india.bands = [band("0", "2", { effectiveFrom: "2026-04-01", sourceNote: "s.394", confirmed: true })];
+  p.india.basisEffectiveFrom = "2026-04-01";
+  assert.match(Q.buildQuote(Object.assign({ paymentDate: "2026-03-31" }, base)).warnings.join(" "), /effective from 1 April 2026 or later.*206C\(1G\)/);
+  assert.equal(Q.buildQuote(Object.assign({ paymentDate: "2026-04-01" }, base)).warnings.length, 0);
 });
